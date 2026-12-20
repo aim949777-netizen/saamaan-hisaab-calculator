@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सामान हिसाब Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, "Noto Sans Devanagari", sans-serif; }
+  body { background: linear-gradient(160deg, #2b1055, #7597de); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .card { background: rgba(255,255,255,.92); border-radius: 24px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  h1 { font-size: 26px; text-align: center; color: #2b1055; margin-bottom: 4px; }
+  .sub { text-align: center; color: #555; font-size: 14px; margin-bottom: 18px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab { flex: 1; padding: 12px 6px; border: 2px solid #7597de; background: #fff; border-radius: 14px; font-size: 16px; font-weight: 700; color: #2b1055; cursor: pointer; }
+  .tab.active { background: #2b1055; color: #fff; border-color: #2b1055; }
+  label { display: block; font-size: 15px; font-weight: 600; color: #333; margin: 14px 0 6px; }
+  .row { display: flex; gap: 8px; }
+  input, select { width: 100%; padding: 14px; font-size: 20px; border: 2px solid #ccc; border-radius: 14px; outline: none; background: #fff; }
+  input:focus, select:focus { border-color: #7597de; }
+  select { width: auto; font-size: 17px; }
+  .result { margin-top: 20px; background: #eef3ff; border: 2px dashed #7597de; border-radius: 16px; padding: 18px; text-align: center; }
+  .result .label { font-size: 14px; color: #555; }
+  .result .value { font-size: clamp(26px, 8vw, 40px); font-weight: 800; color: #2b1055; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint { font-size: 13px; color: #777; text-align: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🛒 सामान हिसाब</h1>
+  <div class="sub">दुकान के लिए आसान calculator</div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabMoney" onclick="setMode('money')">पैसे से मात्रा</button>
+    <button class="tab" id="tabQty" onclick="setMode('qty')">मात्रा से दाम</button>
+  </div>
+
+  <label for="rate">1 इकाई का दाम (₹)</label>
+  <div class="row">
+    <input id="rate" type="number" inputmode="decimal" placeholder="जैसे 60" oninput="calc()">
+    <select id="unit" onchange="calc()">
+      <option value="kg">किलो (kg)</option>
+      <option value="gram">ग्राम</option>
+      <option value="litre">लीटर</option>
+      <option value="piece">पीस</option>
+    </select>
+  </div>
+
+  <label for="amount" id="amountLabel">कितने रुपये का चाहिए? (₹)</label>
+  <input id="amount" type="number" inputmode="decimal" placeholder="जैसे 30" oninput="calc()">
+
+  <div class="result">
+    <div class="label" id="resultLabel">मिलेगा</div>
+    <div class="value" id="result">—</div>
+  </div>
+  <div class="hint">दाम और रकम डालते ही हिसाब अपने आप होगा।</div>
+</div>
+
+<script>
+let mode = 'money';
+const unitNames = { kg: 'किलो', gram: 'ग्राम', litre: 'लीटर', piece: 'पीस' };
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('tabMoney').classList.toggle('active', m === 'money');
+  document.getElementById('tabQty').classList.toggle('active', m === 'qty');
+  document.getElementById('amountLabel').textContent =
+    m === 'money' ? 'कितने रुपये का चाहिए? (₹)' : 'कितनी मात्रा चाहिए?';
+  document.getElementById('amount').placeholder = m === 'money' ? 'जैसे 30' : 'जैसे 2.5';
+  calc();
+}
+
+function fmt(n) {
+  if (!isFinite(n)) return '—';
+  return (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function calc() {
+  const rate = parseFloat(document.getElementById('rate').value);
+  const amount = parseFloat(document.getElementById('amount').value);
+  const unit = document.getElementById('unit').value;
+  const out = document.getElementById('result');
+  const label = document.getElementById('resultLabel');
+  if (!(rate > 0) || !(amount > 0)) { out.textContent = '—'; return; }
+
+  if (mode === 'money') {
+    label.textContent = 'मिलेगा';
+    const qty = amount / rate;
+    if (unit === 'kg' && qty < 1) out.textContent = fmt(qty * 1000) + ' ग्राम';
+    else if (unit === 'litre' && qty < 1) out.textContent = fmt(qty * 1000) + ' ml';
+    else out.textContent = fmt(qty) + ' ' + unitNames[unit];
+  } else {
+    label.textContent = 'दाम होगा';
+    out.textContent = '₹' + fmt(rate * amount);
+  }
+}
+</script>
+</body>
+</html>
